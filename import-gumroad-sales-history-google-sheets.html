@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Import Your Full Gumroad Sales History into Google Sheets (Refunds Included)</title>
+<meta name="description" content="Three ways to get your Gumroad sales into Google Sheets: the CSV export, Zapier-style automations, and a full-history sync that keeps refunds up to date. What each one gets right, and where it falls short.">
+<link rel="canonical" href="https://rishit412.github.io/import-gumroad-sales-history-google-sheets.html">
+<link rel="icon" href="icon-128.png">
+<meta property="og:title" content="Import your full Gumroad sales history into Google Sheets">
+<meta property="og:description" content="CSV export vs. Zapier vs. a full-history sync, plus a free monthly-report setup.">
+<meta property="og:image" content="https://rishit412.github.io/screenshot-1.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Can I export my Gumroad sales to a spreadsheet?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. Gumroad's sales dashboard can export a CSV of sales for a date range, for all products or one product. You can open the CSV in Google Sheets. It is a one-time snapshot, so new sales and later refunds don't show up until you export again."}},
+    {"@type": "Question", "name": "Does Zapier add my past Gumroad sales to Google Sheets?",
+     "acceptedAnswer": {"@type": "Answer", "text": "No. Zapier, IFTTT and Pabbly Gumroad-to-Sheets workflows trigger on new sales, adding one row per new sale from the moment you turn them on. Earlier sales are not imported, and a row is not updated when a sale is later refunded."}},
+    {"@type": "Question", "name": "How do I keep Gumroad refunds up to date in Google Sheets?",
+     "acceptedAnswer": {"@type": "Answer", "text": "You need a sync that re-reads recent sales and updates existing rows by sale ID, rather than only appending new ones. Sales Sync for Gumroad re-checks the last 45 days on every sync and changes the status to Refunded, Partially refunded or Chargeback when that happens."}},
+    {"@type": "Question", "name": "Are Gumroad CSV dates in my timezone?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Gumroad's dashboard uses your local timezone, but purchase dates in the CSV are in UTC, so sales near midnight can land in a different day or month in your spreadsheet. Pick one timezone for reports and stick to it."}}
+  ]
+}
+</script>
+<style>
+  :root { --ink:#1d1d1f; --muted:#5f6368; --line:#e3e3e3; --accent:#c2410c; --navy:#1c1f3d; --bg:#fafaf7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 17px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 24px 0; display:flex; align-items:center; gap:10px; }
+  header img { width:32px; height:32px; border-radius:7px; }
+  header a { color:var(--ink); text-decoration:none; font-weight:600; }
+  h1 { font-size: 38px; line-height:1.15; margin: 24px 0 12px; letter-spacing:-0.02em; }
+  .lede { font-size:19px; color:var(--muted); }
+  h2 { font-size:25px; margin:48px 0 10px; line-height:1.25; }
+  h3 { font-size:19px; margin:28px 0 6px; }
+  table { width:100%; border-collapse: collapse; font-size:15px; margin: 16px 0; background:#fff; }
+  th, td { border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
+  th { background:#f3f2ee; }
+  .yes { color:#188038; font-weight:600; } .no { color:#b3261e; font-weight:600; }
+  .box { background:#fff; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:16px 20px; margin:24px 0; }
+  .shot { border:1px solid var(--line); border-radius:10px; overflow:hidden; margin: 20px 0; background:#fff; }
+  .shot img { display:block; width:100%; } .cap { font-size:14px; color:var(--muted); padding:8px 12px; }
+  code { background:#f0efea; padding:1px 5px; border-radius:4px; font-size:15px; }
+  .cta { display:inline-block; background:var(--navy); color:#fff; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600; }
+  a { color: var(--accent); }
+  footer { margin:64px 0 32px; padding-top:20px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); display:flex; gap:18px; flex-wrap:wrap; }
+  footer a { color:var(--muted); }
+  .muted { color:var(--muted); font-size:15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="icon-128.png" alt=""><a href="./">Sales Sync for Gumroad</a></header>
+
+  <h1>How to import your full Gumroad sales history into Google Sheets (with refunds kept up to date)</h1>
+  <p class="lede">There are three ways to get Gumroad sales into a spreadsheet. Most guides only cover the one that adds <em>new</em> sales. Here's what each method gets right, where it falls short, and how to get a monthly revenue report you can trust.</p>
+  <p class="muted">Last updated: 15 December 2026 · Written by Rishit Garg, who builds Sales Sync for Gumroad, so this guide is partly about my own tool. Each method below gets an honest assessment.</p>
+
+  <div class="box"><b>Short answer:</b> for a one-off look at your numbers, Gumroad's own CSV export is enough. If you want every past sale in Sheets <em>and</em> want it to stay correct as new sales and refunds come in, you need a sync that reads your full history from Gumroad's API and updates existing rows. Zapier-style "new sale → add row" automations don't do either.</div>
+
+  <h2>The three methods compared</h2>
+  <table>
+    <tr><th></th><th>Gumroad CSV export</th><th>Zapier / IFTTT / Pabbly</th><th>Full-history sync (add-on)</th></tr>
+    <tr><td>Past sales</td><td class="yes">Yes, for the date range you choose</td><td class="no">No, only sales after you set it up</td><td class="yes">Yes, all of them</td></tr>
+    <tr><td>New sales</td><td class="no">Only when you export again</td><td class="yes">Yes, as they happen</td><td class="yes">Yes, on sync or auto-sync</td></tr>
+    <tr><td>Refunds reflected</td><td class="no">Only in a fresh export</td><td class="no">No, existing rows never change</td><td class="yes">Yes, rows are updated</td></tr>
+    <tr><td>Monthly and product reports</td><td>Build them yourself</td><td>Build them yourself</td><td class="yes">Built in</td></tr>
+    <tr><td>Cost</td><td>Free</td><td>Free tier or paid plan</td><td>Free</td></tr>
+    <tr><td>Effort</td><td>Manual, every time</td><td>One-time setup</td><td>One-time setup</td></tr>
+  </table>
+
+  <h2>Method 1: Gumroad's built-in CSV export</h2>
+  <p>Gumroad's sales dashboard lets you download a CSV of your sales for a date range, either for all products or a single product. Open the file in Google Sheets with <i>File → Import → Upload</i>.</p>
+  <h3>Watch out for</h3>
+  <ul>
+    <li><b>Filters don't carry over.</b> Filters you applied on the sales page aren't applied to the export.</li>
+    <li><b>Timezones.</b> The dashboard shows your local timezone, but CSV purchase dates are in UTC. A sale at 11 pm on the 31st can land in the next month in your sheet. Choose one timezone for reporting.</li>
+    <li><b>It's a snapshot.</b> New sales and later refunds only appear when you export again, then you have to merge the files without double-counting.</li>
+  </ul>
+  <p><b>Good for:</b> a one-off check, taxes once a year, or migrating to another platform.</p>
+
+  <h2>Method 2: "New sale → add a row" automations</h2>
+  <p>Zapier, IFTTT and Pabbly Connect all have ready-made Gumroad-to-Google-Sheets templates. They work the same way: when a new sale happens, a new row is added.</p>
+  <h3>Watch out for</h3>
+  <ul>
+    <li><b>No history.</b> Nothing from before you turned the automation on gets imported.</li>
+    <li><b>Refunds are invisible.</b> The row was written when the sale happened. If the buyer is refunded next week, the row still says paid, so your revenue totals drift upward.</li>
+    <li><b>Task limits.</b> Every sale uses one automation task. A busy launch can use up a free plan.</li>
+  </ul>
+  <p><b>Good for:</b> a live feed of new orders, for example to notify a team or trigger another workflow.</p>
+
+  <h2>Method 3: Sync your full history with a Google Sheets add-on</h2>
+  <p>This is what I built <a href="./">Sales Sync for Gumroad</a> to do. It reads sales directly from Gumroad's API using your own access token and writes them into your sheet.</p>
+  <ul>
+    <li><b>First sync:</b> imports every sale you've ever made.</li>
+    <li><b>Every sync after that:</b> re-checks the last 45 days and updates existing rows by sale ID, so <b>refunds, partial refunds and chargebacks change status</b> instead of leaving stale rows.</li>
+    <li><b>Reports:</b> a <i>Gumroad Monthly</i> tab (gross, Gumroad fees, net, and net after refunds, per currency) and a <i>Gumroad Products</i> tab (revenue and refund rate per product).</li>
+    <li><b>Auto-sync</b> daily or hourly, so the sheet stays current without you.</li>
+    <li><b>No middleman:</b> data goes from Gumroad straight into your spreadsheet. There's no server of mine in between.</li>
+  </ul>
+  <div class="shot"><img src="screenshot-1.png" alt="Gumroad sales imported into Google Sheets with the Sales Sync sidebar" loading="lazy"><div class="cap">The Sales tab with the sidebar. Shown with sample data.</div></div>
+  <div class="shot"><img src="screenshot-2.png" alt="Monthly Gumroad revenue report in Google Sheets: gross, fees, net, refunds" loading="lazy"><div class="cap">The Monthly report tab, with net after refunds per month. Sample data.</div></div>
+
+  <h3>Setup (about 2 minutes)</h3>
+  <ol>
+    <li>In Gumroad, go to <i>Settings → Advanced → Applications</i>, create an application (any name), and click <i>Generate access token</i>.</li>
+    <li>In Google Sheets, open <i>Extensions → Sales Sync for Gumroad → Open Gumroad Sync</i> and paste the token.</li>
+    <li>Click <i>Sync now</i>. Your history appears in a <i>Gumroad Sales</i> tab, with the two report tabs next to it.</li>
+  </ol>
+  <div class="box"><b>Availability:</b> Sales Sync for Gumroad is in review for the Google Workspace Marketplace. Until it's listed, I'm giving early-access copies to Gumroad sellers who want to try it and tell me what's missing.<br><br>
+    <a class="cta" href="mailto:rishitgarg20@gmail.com?subject=Early%20access%3A%20Sales%20Sync%20for%20Gumroad&amp;body=Hi%20Rishit%2C%20I%27d%20like%20to%20try%20Sales%20Sync%20for%20Gumroad.%20My%20Gumroad%20store%3A%20">Get early access</a></div>
+
+  <h2>Doing it yourself with Apps Script</h2>
+  <p>If you'd rather write your own, the key pieces are:</p>
+  <ul>
+    <li>Call <code>GET https://api.gumroad.com/v2/sales</code> with your token as a Bearer header.</li>
+    <li>Follow <code>next_page_key</code> until it's empty.</li>
+    <li>Prices come in cents.</li>
+    <li>Use <code>after=YYYY-MM-DD</code> to re-check recent sales.</li>
+    <li>Upsert rows by the sale's <code>id</code>. Don't append, or refunds never get updated.</li>
+    <li>Keep the run under Apps Script's 6-minute limit by stopping early and resuming from the last page key with a time-based trigger.</li>
+  </ul>
+
+  <h2>FAQ</h2>
+  <h3>Can I export my Gumroad sales to a spreadsheet for free?</h3>
+  <p>Yes. The CSV export on Gumroad's sales dashboard is free. The add-on described above is also free.</p>
+  <h3>Why doesn't my Zapier sheet match my Gumroad balance?</h3>
+  <p>Usually refunds. The automation writes a row when the sale happens and never changes it, so refunded sales still count as revenue. The timezone difference can also move sales between months.</p>
+  <h3>Does this work with memberships and subscriptions?</h3>
+  <p>Each recurring charge is its own sale in Gumroad's API, so each one appears as a row marked as recurring, with its subscription ID.</p>
+  <h3>Is it safe to paste my Gumroad token into a sheet?</h3>
+  <p>The add-on stores the token in your own Google account's add-on storage, not in the sheet, so people you share the sheet with can't see it. You can revoke the token in Gumroad at any time.</p>
+
+  <footer>
+    <span>© 2026 Rishit Garg</span>
+    <a href="./">Sales Sync for Gumroad</a>
+    <a href="privacy.html">Privacy policy</a>
+    <a href="terms.html">Terms</a>
+    <span>Not affiliated with Gumroad, Inc. or Google LLC.</span>
+  </footer>
+</div>
+</body>
+</html>
