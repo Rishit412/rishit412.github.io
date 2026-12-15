@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy: Sales Sync for Gumroad</title>
+<link rel="icon" href="icon-128.png">
+<style>
+  body { margin:0; font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:#1d1d1f; background:#fafaf7; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size:32px; margin:24px 0 4px; } h2 { font-size:20px; margin:32px 0 8px; }
+  .muted { color:#5f6368; } a { color:#188038; }
+  table { border-collapse: collapse; width:100%; font-size:15px; } td, th { border:1px solid #e3e3e3; padding:8px 10px; text-align:left; vertical-align:top; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="index.html">← Sales Sync for Gumroad</a>
+  <h1>Privacy policy</h1>
+  <p class="muted">Last updated: 15 December 2026</p>
+
+  <p>Sales Sync for Gumroad ("the add-on") is a Google Sheets add-on made by Rishit Garg ("we", "us"). This policy explains what data the add-on accesses, how it is used, where it is stored, and how you can remove it.</p>
+
+  <h2>Data the add-on accesses</h2>
+  <table>
+    <tr><th>Data</th><th>Why</th></tr>
+    <tr><td>Sales data from your Gumroad account (sale ID, date, product, buyer email and name, price, fees, currency, refund status, variants, order ID)</td><td>To write your sales into your spreadsheet and build reports. Accessed only through the Gumroad access token you provide.</td></tr>
+    <tr><td>Your Gumroad account name or email</td><td>To show which Gumroad account is connected.</td></tr>
+    <tr><td>The Google Sheets spreadsheet you use the add-on in</td><td>To create and update the "Gumroad Sales", "Gumroad Monthly" and "Gumroad Products" tabs.</td></tr>
+    <tr><td>Your Pro licence key, if you enter one</td><td>To check with Gumroad's licence API that the licence is valid.</td></tr>
+  </table>
+
+  <h2>Google user data and OAuth scopes</h2>
+  <p>The add-on asks for these Google permissions:</p>
+  <ul>
+    <li><b>See, edit, create and delete your spreadsheets</b> (<code>spreadsheets</code>): to write sales data and reports into the spreadsheet where you use the add-on, including when a scheduled auto-sync runs while the sheet is closed. The add-on only opens spreadsheets where you have turned it on.</li>
+    <li><b>Connect to an external service</b> (<code>script.external_request</code>): to call the Gumroad API at api.gumroad.com. No other external service is contacted.</li>
+    <li><b>Display and run third-party web content in prompts and sidebars</b> (<code>script.container.ui</code>): to show the add-on's sidebar.</li>
+    <li><b>Allow this application to run when you are not present</b> (<code>script.scriptapp</code>): to run auto-sync on a schedule you choose and to finish very large imports in several steps.</li>
+  </ul>
+  <p>Sales Sync for Gumroad's use and transfer of information received from Google APIs to any other app will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+  <h2>Where data is stored</h2>
+  <p>We run no servers and have no database. Your sales data goes directly from Gumroad's API into your spreadsheet, within Google's Apps Script environment. Your Gumroad access token, licence key and sync settings are stored in Google's per-user add-on storage (Apps Script PropertiesService), which other users of your spreadsheet cannot read. We, the developers, cannot see your token, your sales data or your spreadsheet.</p>
+
+  <h2>Sharing</h2>
+  <p>We do not sell, rent, share or transfer your data or your customers' data to anyone. Your data is never used for advertising, never used to train AI or machine-learning models, and never read by humans at our end. Data is sent to Gumroad only as needed to read your sales and to check a licence key.</p>
+
+  <h2>Retention and deletion</h2>
+  <p>Data written into your spreadsheet stays there until you delete it. To remove your stored token, licence key and settings, click <b>Disconnect</b> in the sidebar, or uninstall the add-on. You can also revoke the add-on's access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>, and delete the access token from your Gumroad application settings.</p>
+
+  <h2>Security</h2>
+  <p>All requests to Gumroad use HTTPS. The add-on's network access is limited to https://api.gumroad.com/ in its manifest.</p>
+
+  <h2>Children</h2>
+  <p>The add-on is meant for Gumroad sellers and is not directed at children under 13.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the updated version will be posted on this page with a new date.</p>
+
+  <h2>Contact</h2>
+  <p>Rishit Garg: <a href="mailto:rishitgarg20@gmail.com">rishitgarg20@gmail.com</a></p>
+</div>
+</body>
+</html>

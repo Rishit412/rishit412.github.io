@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Sync for Gumroad: your Gumroad sales history in Google Sheets</title>
+<meta name="description" content="A Google Sheets add-on that imports your entire Gumroad sales history, keeps refunds up to date, and builds monthly and per-product reports.">
+<link rel="icon" href="icon-128.png">
+<style>
+  :root { --ink:#1d1d1f; --muted:#5f6368; --line:#e3e3e3; --accent:#188038; --bg:#fafaf7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 28px 0; display:flex; align-items:center; gap:12px; }
+  header img { width:36px; height:36px; }
+  header b { font-size:18px; }
+  .hero { padding: 40px 0 24px; }
+  h1 { font-size: 42px; line-height:1.15; margin:0 0 16px; letter-spacing:-0.02em; }
+  .lede { font-size:20px; color:var(--muted); max-width:640px; }
+  .shot { margin: 32px 0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
+  .shot img { display:block; width:100%; }
+  h2 { font-size:24px; margin:48px 0 12px; }
+  ul.features { padding:0; list-style:none; display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap:16px; }
+  ul.features li { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  ul.features b { display:block; margin-bottom:4px; }
+  ol li { margin-bottom:8px; }
+  .note { font-size:15px; color:var(--muted); }
+  footer { margin:64px 0 32px; padding-top:20px; border-top:1px solid var(--line); font-size:15px; color:var(--muted); display:flex; gap:20px; flex-wrap:wrap; }
+  footer a { color:var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="icon-128.png" alt=""><b>Sales Sync for Gumroad</b></header>
+
+  <section class="hero">
+    <h1>Your whole Gumroad sales history, in Google Sheets.</h1>
+    <p class="lede">Sales Sync for Gumroad is a Google Sheets add-on. It imports every sale you have made on Gumroad, keeps refunds and chargebacks up to date, and builds monthly and per-product reports.</p>
+  </section>
+
+  <div class="shot"><img src="screenshot-1.png" alt="Gumroad sales imported into a Google Sheet, with the Sales Sync sidebar open"></div>
+
+  <h2>What it does</h2>
+  <ul class="features">
+    <li><b>Full history import</b>Every past sale, not just new ones. One click.</li>
+    <li><b>Refunds stay correct</b>Each sync re-checks recent sales, so refunds, partial refunds and chargebacks are updated in place.</li>
+    <li><b>Monthly report</b>Gross, Gumroad fees, net, and net after refunds, per month and per currency.</li>
+    <li><b>Product report</b>Revenue, refund rate, and first and last sale date for each product.</li>
+    <li><b>Auto-sync</b>Keep the sheet current every day or every hour.</li>
+    <li><b>No middleman servers</b>Data goes straight from Gumroad's API into your sheet inside Google's Apps Script.</li>
+  </ul>
+
+  <h2>How to use it</h2>
+  <ol>
+    <li>Install the add-on in Google Sheets, then open <i>Extensions → Sales Sync for Gumroad → Open</i>.</li>
+    <li>In Gumroad, go to <i>Settings → Advanced → Applications</i>. Create an application, click <i>Generate access token</i>, and paste the token into the sidebar.</li>
+    <li>Click <i>Sync now</i>. Your sales appear in a <i>Gumroad Sales</i> tab, with <i>Gumroad Monthly</i> and <i>Gumroad Products</i> report tabs next to it.</li>
+  </ol>
+
+  <h2>What data it uses</h2>
+  <p>The add-on reads the sales of the Gumroad account whose token you provide and writes them into the spreadsheet you are using it in. It does not send your data anywhere else. Full details are in the <a href="privacy.html">privacy policy</a>.</p>
+
+  <h2>Support</h2>
+  <p>Questions or problems: <a href="mailto:rishitgarg20@gmail.com">rishitgarg20@gmail.com</a></p>
+
+  <p class="note">Sales Sync for Gumroad is an independent tool. It is not affiliated with or endorsed by Gumroad, Inc. or Google LLC.</p>
+
+  <footer>
+    <span>© 2026 Rishit Garg</span>
+    <a href="privacy.html">Privacy policy</a>
+    <a href="terms.html">Terms of service</a>
+    <a href="mailto:rishitgarg20@gmail.com">Contact</a>
+  </footer>
+</div>
+</body>
+</html>
