@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Build a Gumroad Sales Dashboard in Google Sheets (Monthly Revenue, Refund Rate, Best Sellers)</title>
+<meta name="description" content="Copy-paste Google Sheets formulas for a Gumroad sales dashboard: monthly net revenue by currency, refund rate per product, top 5 products and this month vs last month.">
+<link rel="canonical" href="https://rishit412.github.io/gumroad-sales-dashboard-google-sheets.html">
+<link rel="icon" href="icon-128.png">
+<meta property="og:title" content="Build a Gumroad sales dashboard in Google Sheets">
+<meta property="og:description" content="Copy-paste Google Sheets formulas for a Gumroad sales dashboard: monthly net revenue by currency, refund rate per product, top 5 products and this month vs last month.">
+<meta property="og:image" content="https://rishit412.github.io/screenshot-2.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Article", "headline": "How to Build a Gumroad Sales Dashboard in Google Sheets (Monthly Revenue, Refund Rate, Best Sellers)", "datePublished": "2026-12-18", "dateModified": "2026-12-18",
+      "author": { "@type": "Person", "name": "Rishit Garg" }, "mainEntityOfPage": "https://rishit412.github.io/gumroad-sales-dashboard-google-sheets.html" },
+    { "@type": "FAQPage", "mainEntity": [
+      { "@type": "Question", "name": "How do I see my Gumroad revenue by month in Google Sheets?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Put your sales in a tab, take the first 7 characters of each date (YYYY-MM) as the month, and group with QUERY, summing net revenue and leaving out refunded and charged-back sales." } },
+      { "@type": "Question", "name": "How do I calculate the refund rate for each Gumroad product?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Divide the number of refunded sales of a product by its total number of sales, using COUNTIFS for the refunded count and COUNTIF for the total." } },
+      { "@type": "Question", "name": "Why doesn't my sheet match the Gumroad dashboard?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Usually because of refunds that happened after the data was exported, or because sale dates are in UTC while the Gumroad dashboard shows your local time zone." } }
+    ] }
+  ]
+}
+</script>
+<style>
+  :root { --ink:#1d1d1f; --muted:#5f6368; --line:#e3e3e3; --accent:#c2410c; --navy:#1c1f3d; --bg:#fafaf7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 17px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 24px 0; display:flex; align-items:center; gap:10px; }
+  header img { width:32px; height:32px; border-radius:7px; }
+  header a { color:var(--ink); text-decoration:none; font-weight:600; }
+  h1 { font-size: 38px; line-height:1.15; margin: 24px 0 12px; letter-spacing:-0.02em; }
+  .lede { font-size:19px; color:var(--muted); }
+  h2 { font-size:25px; margin:48px 0 10px; line-height:1.25; }
+  h3 { font-size:19px; margin:28px 0 6px; }
+  table { width:100%; border-collapse: collapse; font-size:15px; margin: 16px 0; background:#fff; }
+  th, td { border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
+  th { background:#f3f2ee; }
+  .yes { color:#188038; font-weight:600; } .no { color:#b3261e; font-weight:600; }
+  .box { background:#fff; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:16px 20px; margin:24px 0; }
+  .shot { border:1px solid var(--line); border-radius:10px; overflow:hidden; margin: 20px 0; background:#fff; }
+  .shot img { display:block; width:100%; } .cap { font-size:14px; color:var(--muted); padding:8px 12px; }
+  code { background:#f0efea; padding:1px 5px; border-radius:4px; font-size:15px; }
+  .cta { display:inline-block; background:var(--navy); color:#fff; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600; }
+  a { color: var(--accent); }
+  footer { margin:64px 0 32px; padding-top:20px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); display:flex; gap:18px; flex-wrap:wrap; }
+  footer a { color:var(--muted); }
+  .muted { color:var(--muted); font-size:15px; }
+  pre { background:#f0efea; padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:14px; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="icon-128.png" alt=""><a href="./">Sales Sync for Gumroad</a></header>
+
+  <h1>How to build a Gumroad sales dashboard in Google Sheets</h1>
+  <p class="lede">Five formulas give you the numbers Gumroad's own dashboard makes hard to see: net revenue per month, the refund rate of each product, your best sellers, and this month against last month.</p>
+  <p class="muted">Last updated: 18 December 2026 · Written by Rishit Garg, who builds Sales Sync for Gumroad. Every formula below was tested in Google Sheets.</p>
+
+  <div class="box"><b>What you need first:</b> your Gumroad sales in a tab called <code>Gumroad Sales</code>, one row per sale. The formulas assume the column layout that <a href="./">Sales Sync for Gumroad</a> creates (B = date, C = product, G = currency, J = net, K = status). If you're starting from Gumroad's CSV export instead, see <a href="#csv">using a CSV export</a> below.</div>
+
+  <h2>The columns the formulas use</h2>
+  <table>
+    <tr><th>Column</th><th>Contains</th><th>Example</th></tr>
+    <tr><td>B</td><td>Date (UTC), as text</td><td><code>2026-12-18 06:23</code></td></tr>
+    <tr><td>C</td><td>Product name</td><td><code>Notion Budget Template</code></td></tr>
+    <tr><td>G</td><td>Currency</td><td><code>$</code></td></tr>
+    <tr><td>J</td><td>Net (price minus Gumroad's fee)</td><td><code>8.50</code></td></tr>
+    <tr><td>K</td><td>Status</td><td><code>Paid</code>, <code>Refunded</code>, <code>Partially refunded</code> or <code>Chargeback</code></td></tr>
+  </table>
+  <p>Make a new tab called <code>Dashboard</code> and put the formulas there, so they keep working when the sales tab is refreshed.</p>
+
+  <h2>1. Net revenue per month</h2>
+  <p>Paste this into cell A1 of the Dashboard tab. It builds a table of month, currency, net revenue and number of sales, newest month first. Refunded sales and chargebacks are left out.</p>
+  <pre>=QUERY({ARRAYFORMULA(LEFT(&#x27;Gumroad Sales&#x27;!B2:B,7)),&#x27;Gumroad Sales&#x27;!G2:G,&#x27;Gumroad Sales&#x27;!J2:J,&#x27;Gumroad Sales&#x27;!K2:K},&quot;select Col1, Col2, sum(Col3), count(Col1) where Col1 &lt;&gt; &#x27;&#x27; and Col4 &lt;&gt; &#x27;Refunded&#x27; and Col4 &lt;&gt; &#x27;Chargeback&#x27; group by Col1, Col2 order by Col1 desc label Col1 &#x27;Month&#x27;, Col2 &#x27;Currency&#x27;, sum(Col3) &#x27;Net&#x27;, count(Col1) &#x27;Sales&#x27;&quot;,0)</pre>
+  <p>It groups by currency as well as month, because adding dollars and euros together gives a meaningless number. If you only sell in one currency you'll get one row per month.</p>
+  <p class="muted">A partially refunded sale still counts at its full net here. If you have many partial refunds, the add-on's built-in <i>Gumroad Monthly</i> tab has a "Net after refunds" column that accounts for them.</p>
+
+  <h2>2. Refund rate per product</h2>
+  <p>Three formulas, starting in an empty spot such as cell F1 (headers in row 1, so the list starts in F2). First, the list of products:</p>
+  <pre>=UNIQUE(FILTER(&#x27;Gumroad Sales&#x27;!C2:C,&#x27;Gumroad Sales&#x27;!C2:C&lt;&gt;&quot;&quot;))</pre>
+  <p>Next to it, in G2, the number of sales of that product:</p>
+  <pre>=COUNTIF(&#x27;Gumroad Sales&#x27;!C:C,F2)</pre>
+  <p>And in H2, the share of those sales that were refunded. Format the column as a percentage (Format → Number → Percent):</p>
+  <pre>=COUNTIFS(&#x27;Gumroad Sales&#x27;!C:C,F2,&#x27;Gumroad Sales&#x27;!K:K,&quot;Refunded&quot;)/G2</pre>
+  <p>Copy G2 and H2 down as far as the product list goes. A product with a refund rate well above the rest usually has a description that promises something the file doesn't deliver, and that's worth fixing before you spend more on promoting it.</p>
+
+  <h2>3. Your five best sellers</h2>
+  <p>Paste into an empty cell, such as J1. It lists the products that earned the most net revenue from sales that weren't refunded:</p>
+  <pre>=QUERY({&#x27;Gumroad Sales&#x27;!C2:C,&#x27;Gumroad Sales&#x27;!J2:J,&#x27;Gumroad Sales&#x27;!K2:K},&quot;select Col1, sum(Col2) where Col1 &lt;&gt; &#x27;&#x27; and Col3 = &#x27;Paid&#x27; group by Col1 order by sum(Col2) desc limit 5 label Col1 &#x27;Product&#x27;, sum(Col2) &#x27;Net&#x27;&quot;,0)</pre>
+  <p>Change <code>limit 5</code> to see more or fewer products.</p>
+
+  <h2>4. This month against last month</h2>
+  <p>Net revenue so far this month:</p>
+  <pre>=SUMIFS(&#x27;Gumroad Sales&#x27;!J:J,&#x27;Gumroad Sales&#x27;!B:B,TEXT(TODAY(),&quot;yyyy-mm&quot;)&amp;&quot;*&quot;,&#x27;Gumroad Sales&#x27;!K:K,&quot;Paid&quot;)</pre>
+  <p>Net revenue last month:</p>
+  <pre>=SUMIFS(&#x27;Gumroad Sales&#x27;!J:J,&#x27;Gumroad Sales&#x27;!B:B,TEXT(EDATE(TODAY(),-1),&quot;yyyy-mm&quot;)&amp;&quot;*&quot;,&#x27;Gumroad Sales&#x27;!K:K,&quot;Paid&quot;)</pre>
+  <p>Number of paid sales this month:</p>
+  <pre>=COUNTIFS(&#x27;Gumroad Sales&#x27;!B:B,TEXT(TODAY(),&quot;yyyy-mm&quot;)&amp;&quot;*&quot;,&#x27;Gumroad Sales&#x27;!K:K,&quot;Paid&quot;)</pre>
+  <p>These work because the date column is text starting with <code>YYYY-MM</code>, so <code>"2026-12*"</code> matches every sale in December 2026.</p>
+
+  <h2>5. Turn the monthly table into a chart</h2>
+  <ol>
+    <li>Select the Month and Net columns of the table from step 1.</li>
+    <li>Go to Insert → Chart. Google Sheets usually picks a column chart, which is the right one for monthly revenue.</li>
+    <li>In the chart editor, tick "Switch rows / columns" if the months appear as separate series.</li>
+  </ol>
+  <p>Because the chart reads from the QUERY table, it updates on its own whenever the sales tab changes.</p>
+
+  <h2 id="csv">Using a CSV export instead</h2>
+  <p>Gumroad's CSV export works too, but its columns are named and ordered differently. Two things to change:</p>
+  <ul>
+    <li>Point each range at the CSV's date, product, currency and amount columns instead of B, C, G and J.</li>
+    <li>Replace the status filter with whatever the CSV uses to mark refunds, or delete refunded rows by hand.</li>
+  </ul>
+  <p>The bigger problem is that a CSV is a snapshot. Sales made after the export are missing, and a sale refunded later still shows as paid, so the dashboard drifts away from reality. That's why I built a sync instead: <a href="import-gumroad-sales-history-google-sheets.html">here's how the three ways of getting Gumroad sales into Google Sheets compare</a>.</p>
+
+  <h2>Or skip the formulas</h2>
+  <p><a href="./">Sales Sync for Gumroad</a> imports your full Gumroad history into the <code>Gumroad Sales</code> tab, keeps refunds up to date, and builds monthly and per-product report tabs for you. The formulas on this page work on top of it, if you want your own views as well.</p>
+  <p><a class="cta" href="mailto:rishitgarg20@gmail.com?subject=Early%20access%20to%20Sales%20Sync%20for%20Gumroad">Get early access</a></p>
+
+  <h2>FAQ</h2>
+  <h3>Why doesn't my sheet match the Gumroad dashboard?</h3>
+  <p>Usually refunds that happened after the data was exported. The other common cause is time zones: the dates here are in UTC, while Gumroad's dashboard shows your local time, so a sale late at night can land in a different day or month.</p>
+  <h3>Do memberships count once or every month?</h3>
+  <p>Every charge of a membership is its own sale in Gumroad, so each monthly payment is its own row and is counted in the month it was charged.</p>
+  <h3>Can I share the dashboard without sharing buyer emails?</h3>
+  <p>Yes. Put the Dashboard tab in its own spreadsheet and pull the summary in with IMPORTRANGE, or share a copy that contains only the Dashboard tab with the formulas replaced by values (Edit → Paste special → Values only).</p>
+
+  <footer>
+    <span>© 2026 Rishit Garg</span>
+    <a href="./">Sales Sync for Gumroad</a>
+    <a href="import-gumroad-sales-history-google-sheets.html">Import guide</a>
+    <a href="privacy.html">Privacy policy</a>
+    <a href="terms.html">Terms</a>
+    <span>Not affiliated with Gumroad, Inc. or Google LLC.</span>
+  </footer>
+</div>
+</body>
+</html>

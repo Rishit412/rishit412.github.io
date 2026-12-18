@@ -3,9 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sales Sync for Gumroad: your Gumroad sales history in Google Sheets</title>
-<meta name="description" content="A Google Sheets add-on that imports your entire Gumroad sales history, keeps refunds up to date, and builds monthly and per-product reports.">
+<title>Gumroad Google Sheets Integration | Sales Sync for Gumroad</title>
+<meta name="description" content="Connect Gumroad to Google Sheets without Zapier. Sales Sync for Gumroad imports your full sales history, keeps refunds up to date and builds monthly and per-product reports.">
+<link rel="canonical" href="https://rishit412.github.io/">
 <link rel="icon" href="icon-128.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gumroad Google Sheets Integration | Sales Sync for Gumroad">
+<meta property="og:description" content="Your whole Gumroad sales history in Google Sheets, with refunds kept up to date and monthly and per-product reports.">
+<meta property="og:url" content="https://rishit412.github.io/">
+<meta property="og:image" content="https://rishit412.github.io/screenshot-1.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Sales Sync for Gumroad",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Google Sheets (web)",
+      "description": "A Google Sheets add-on that imports your full Gumroad sales history, keeps refunds and chargebacks up to date, and builds monthly and per-product reports.",
+      "url": "https://rishit412.github.io/",
+      "image": "https://rishit412.github.io/screenshot-1.png",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@type": "Person", "name": "Rishit Garg" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Can I connect Gumroad to Google Sheets without Zapier?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sales Sync for Gumroad runs inside Google Sheets and reads your sales straight from Gumroad's API with your own access token, so no Zapier, Make or other automation account is needed." } },
+        { "@type": "Question", "name": "Does it import sales I made before installing it?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The first sync imports your entire Gumroad sales history, not only new sales." } },
+        { "@type": "Question", "name": "What happens when a buyer gets a refund?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Each sync re-checks recent sales, so a sale that is later refunded, partially refunded or charged back is updated in place, and the monthly and product reports change with it." } },
+        { "@type": "Question", "name": "Where does my data go?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Only into your spreadsheet. The add-on runs in Google Apps Script and has no server of its own, so your sales and your Gumroad token are not sent anywhere else." } },
+        { "@type": "Question", "name": "What if I sell in several currencies?",
+          "acceptedAnswer": { "@type": "Answer", "text": "That works. Each sale keeps its own currency, and the monthly and product reports total each currency separately instead of mixing them." } }
+      ]
+    }
+  ]
+}
+</script>
 <style>
   :root { --ink:#1d1d1f; --muted:#5f6368; --line:#e3e3e3; --accent:#188038; --bg:#fafaf7; }
   * { box-sizing: border-box; }
@@ -28,6 +68,13 @@
   footer { margin:64px 0 32px; padding-top:20px; border-top:1px solid var(--line); font-size:15px; color:var(--muted); display:flex; gap:20px; flex-wrap:wrap; }
   footer a { color:var(--muted); }
   a { color: var(--accent); }
+  .cta { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; padding:12px 20px; border-radius:8px; font-weight:600; }
+  .cta-note { font-size:15px; color:var(--muted); margin-top:10px; }
+  table { border-collapse:collapse; width:100%; background:#fff; font-size:15px; }
+  th, td { border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
+  th { background:#f1f3f4; }
+  details { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
+  summary { font-weight:600; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -36,7 +83,9 @@
 
   <section class="hero">
     <h1>Your whole Gumroad sales history, in Google Sheets.</h1>
-    <p class="lede">Sales Sync for Gumroad is a Google Sheets add-on. It imports every sale you have made on Gumroad, keeps refunds and chargebacks up to date, and builds monthly and per-product reports.</p>
+    <p class="lede">Sales Sync for Gumroad is a Google Sheets add-on that connects Gumroad to Google Sheets without Zapier. It imports every sale you have made on Gumroad, keeps refunds and chargebacks up to date, and builds monthly and per-product reports.</p>
+    <a class="cta" href="mailto:rishitgarg20@gmail.com?subject=Early%20access%20to%20Sales%20Sync%20for%20Gumroad">Get early access</a>
+    <p class="cta-note">The Google Workspace Marketplace listing is in Google's review. Early testers get it now, free, with Pro included for life.</p>
   </section>
 
   <div class="shot"><img src="screenshot-1.png" alt="Gumroad sales imported into a Google Sheet, with the Sales Sync sidebar open"></div>
@@ -51,6 +100,17 @@
     <li><b>No middleman servers</b>Data goes straight from Gumroad's API into your sheet inside Google's Apps Script.</li>
   </ul>
 
+  <h2>Gumroad to Google Sheets: the options compared</h2>
+  <table>
+    <tr><th></th><th>Gumroad CSV export</th><th>Zapier / Make "new sale → add row"</th><th>Sales Sync for Gumroad</th></tr>
+    <tr><td>Past sales</td><td>Yes, one file at a time</td><td>No, only sales after you set it up</td><td>Yes, full history in one click</td></tr>
+    <tr><td>Refunds and chargebacks</td><td>Only as of the day you export</td><td>Not updated after the row is added</td><td>Updated in place on every sync</td></tr>
+    <tr><td>Stays up to date</td><td>No, export again by hand</td><td>Yes, for new sales</td><td>Yes, daily or hourly auto-sync</td></tr>
+    <tr><td>Reports</td><td>Build your own</td><td>Build your own</td><td>Monthly and per-product tabs built for you</td></tr>
+    <tr><td>Extra account or task limits</td><td>No</td><td>Yes</td><td>No</td></tr>
+  </table>
+  <p class="note">More detail in the guide: <a href="import-gumroad-sales-history-google-sheets.html">how to import your full Gumroad sales history into Google Sheets</a>.</p>
+
   <h2>How to use it</h2>
   <ol>
     <li>Install the add-on in Google Sheets, then open <i>Extensions → Sales Sync for Gumroad → Open</i>.</li>
@@ -61,8 +121,18 @@
   <h2>What data it uses</h2>
   <p>The add-on reads the sales of the Gumroad account whose token you provide and writes them into the spreadsheet you are using it in. It does not send your data anywhere else. Full details are in the <a href="privacy.html">privacy policy</a>.</p>
 
-  <h2>Guide</h2>
-  <p><a href="import-gumroad-sales-history-google-sheets.html">How to import your full Gumroad sales history into Google Sheets (CSV export vs. Zapier vs. full sync)</a></p>
+  <h2>Questions</h2>
+  <details><summary>Can I connect Gumroad to Google Sheets without Zapier?</summary><p>Yes. The add-on runs inside Google Sheets and reads your sales straight from Gumroad's API with your own access token, so you don't need Zapier, Make or any other automation account.</p></details>
+  <details><summary>Does it import sales I made before installing it?</summary><p>Yes. The first sync imports your entire Gumroad sales history, not only new sales.</p></details>
+  <details><summary>What happens when a buyer gets a refund?</summary><p>Each sync re-checks recent sales, so a sale that is later refunded, partially refunded or charged back is updated in place, and the monthly and product reports change with it.</p></details>
+  <details><summary>Where does my data go?</summary><p>Only into your spreadsheet. The add-on runs in Google Apps Script and has no server of its own, so your sales and your Gumroad token are not sent anywhere else.</p></details>
+  <details><summary>What if I sell in several currencies?</summary><p>That works. Each sale keeps its own currency, and the monthly and product reports total each currency separately instead of mixing them.</p></details>
+
+  <h2>Guides</h2>
+  <ul>
+    <li><a href="import-gumroad-sales-history-google-sheets.html">How to import your full Gumroad sales history into Google Sheets (CSV export vs. Zapier vs. full sync)</a></li>
+    <li><a href="gumroad-sales-dashboard-google-sheets.html">How to build a Gumroad sales dashboard in Google Sheets: monthly revenue, refund rate and best sellers</a></li>
+  </ul>
 
   <h2 id="support">Support</h2>
   <p>Questions or problems: <a href="mailto:rishitgarg20@gmail.com">rishitgarg20@gmail.com</a></p>
@@ -71,7 +141,8 @@
 
   <footer>
     <span>© 2026 Rishit Garg</span>
-    <a href="import-gumroad-sales-history-google-sheets.html">Guide</a>
+    <a href="import-gumroad-sales-history-google-sheets.html">Import guide</a>
+    <a href="gumroad-sales-dashboard-google-sheets.html">Dashboard guide</a>
     <a href="privacy.html">Privacy policy</a>
     <a href="terms.html">Terms of service</a>
     <a href="mailto:rishitgarg20@gmail.com">Contact</a>
